@@ -1,0 +1,431 @@
+{
+  "218535": {
+    "author_id": 218535,
+    "name": "cuppycakes",
+    "n_ratings": 540,
+    "avg_rating": 3.63,
+    "pct_five_star": 37.4,
+    "n_disliked": 237,
+    "rating_std": 1.34,
+    "preferences": [],
+    "top_recipes": [
+      {
+        "recipe_id": 100727,
+        "name": "Thick, Soft, and Chewy Chocolate Chip Cookies",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 56652,
+        "name": "Chocolate Cowboy Cookies",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 32614,
+        "name": "Fudge Crinkles (A Great 4 Ingredient Cake Mix Cookie)",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 29478,
+        "name": "Butterfinger Pie",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 61632,
+        "name": "E-Z Banana Creme Bundt Cake",
+        "rating": 5.0
+      }
+    ]
+  },
+  "59686": {
+    "author_id": 59686,
+    "name": "Cindi M Bauer",
+    "n_ratings": 271,
+    "avg_rating": 4.3,
+    "pct_five_star": 70.1,
+    "n_disliked": 49,
+    "rating_std": 1.29,
+    "preferences": [
+      {
+        "nutrient": "الكربوهيدرات",
+        "pct": 35.8,
+        "user_avg": 41.8,
+        "global_avg": 30.8
+      },
+      {
+        "nutrient": "الألياف",
+        "pct": 19.8,
+        "user_avg": 2.7,
+        "global_avg": 2.2
+      },
+      {
+        "nutrient": "البروتين",
+        "pct": -19.5,
+        "user_avg": 11.8,
+        "global_avg": 14.7
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 47105,
+        "name": "Eggnog Quick Bread",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 34092,
+        "name": "Toffee Almond Sandies",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 40208,
+        "name": "Venison Pot Roast",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 42126,
+        "name": "Egg Salad Sandwich",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 59048,
+        "name": "Three-Bean Baked Beans (Oven or Crock Pot)",
+        "rating": 5.0
+      }
+    ]
+  },
+  "21618": {
+    "author_id": 21618,
+    "name": "Loony",
+    "n_ratings": 22,
+    "avg_rating": 2.45,
+    "pct_five_star": 36.4,
+    "n_disliked": 14,
+    "rating_std": 1.97,
+    "preferences": [
+      {
+        "nutrient": "السكر",
+        "pct": 28.1,
+        "user_avg": 11.8,
+        "global_avg": 9.2
+      },
+      {
+        "nutrient": "الألياف",
+        "pct": 25.4,
+        "user_avg": 3.6,
+        "global_avg": 2.9
+      },
+      {
+        "nutrient": "الدهون",
+        "pct": 20.1,
+        "user_avg": 16.4,
+        "global_avg": 13.7
+      },
+      {
+        "nutrient": "الصوديوم",
+        "pct": 19.4,
+        "user_avg": 332.7,
+        "global_avg": 278.6
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 10602,
+        "name": "Banana Berry Smoothie",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 12806,
+        "name": "Peas, Onions &amp; Mushrooms",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 12829,
+        "name": "Perruso's Spaghetti and Meatballs",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 11051,
+        "name": "Fenikia",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 12803,
+        "name": "Sweet Potato Apple Toss",
+        "rating": 5.0
+      }
+    ]
+  },
+  "655199": {
+    "author_id": 655199,
+    "name": "Ackman",
+    "n_ratings": 129,
+    "avg_rating": 4.09,
+    "pct_five_star": 51.9,
+    "n_disliked": 31,
+    "rating_std": 1.2,
+    "preferences": [
+      {
+        "nutrient": "الألياف",
+        "pct": 34.4,
+        "user_avg": 2.1,
+        "global_avg": 1.6
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 314516,
+        "name": "Mimi's Special Fried Eggs",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 47666,
+        "name": "Lancaster County Oatmeal Pancakes",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 267920,
+        "name": "Crock Pot Sweet Potatoes &amp; Cranberries With Toasted Pecans",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 281558,
+        "name": "Secret Ingredient Best Juicy Fried Chicken",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 17140,
+        "name": "Grilled Pork Loin With Bacon",
+        "rating": 5.0
+      }
+    ]
+  },
+  "44642": {
+    "author_id": 44642,
+    "name": "dolores in paradise",
+    "n_ratings": 127,
+    "avg_rating": 4.34,
+    "pct_five_star": 74.0,
+    "n_disliked": 26,
+    "rating_std": 1.25,
+    "preferences": [
+      {
+        "nutrient": "الألياف",
+        "pct": -38.5,
+        "user_avg": 2.1,
+        "global_avg": 3.5
+      },
+      {
+        "nutrient": "السكر",
+        "pct": 20.1,
+        "user_avg": 8.9,
+        "global_avg": 7.4
+      },
+      {
+        "nutrient": "الكربوهيدرات",
+        "pct": -19.1,
+        "user_avg": 29.9,
+        "global_avg": 36.9
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 9163,
+        "name": "Phoney Abalone",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 26425,
+        "name": "Custard-Style Macaroni and Cheese",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 8423,
+        "name": "Illinois Apple Pie",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 33662,
+        "name": "Brandied Carrots",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 36354,
+        "name": "Hearty Nut Bread--Bread Machine",
+        "rating": 5.0
+      }
+    ]
+  },
+  "35106": {
+    "author_id": 35106,
+    "name": "Shasha",
+    "n_ratings": 226,
+    "avg_rating": 3.35,
+    "pct_five_star": 18.1,
+    "n_disliked": 111,
+    "rating_std": 1.2,
+    "preferences": [
+      {
+        "nutrient": "الدهون",
+        "pct": -18.9,
+        "user_avg": 16.8,
+        "global_avg": 20.8
+      },
+      {
+        "nutrient": "الصوديوم",
+        "pct": -16.6,
+        "user_avg": 375.1,
+        "global_avg": 449.5
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 16379,
+        "name": "The Great Garlic Dip",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 16143,
+        "name": "Simple Salisbury Steak",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 26771,
+        "name": "Loaded Baked Spaghetti",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 4024,
+        "name": "French Oriental Salmon Grill",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 10631,
+        "name": "Nye's Caesar Salad Dressing",
+        "rating": 5.0
+      }
+    ]
+  },
+  "178117": {
+    "author_id": 178117,
+    "name": "pressurecooker",
+    "n_ratings": 33,
+    "avg_rating": 4.15,
+    "pct_five_star": 72.7,
+    "n_disliked": 7,
+    "rating_std": 1.56,
+    "preferences": [
+      {
+        "nutrient": "السكر",
+        "pct": 129.9,
+        "user_avg": 9.5,
+        "global_avg": 4.1
+      },
+      {
+        "nutrient": "الكربوهيدرات",
+        "pct": 110.3,
+        "user_avg": 36.4,
+        "global_avg": 17.3
+      },
+      {
+        "nutrient": "الصوديوم",
+        "pct": 70.0,
+        "user_avg": 669.4,
+        "global_avg": 393.7
+      },
+      {
+        "nutrient": "السعرات",
+        "pct": 27.5,
+        "user_avg": 386.2,
+        "global_avg": 302.9
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 103164,
+        "name": "Butterscotch Brownies(cake Mix)",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 107399,
+        "name": "The Perfect Cornbread",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 107391,
+        "name": "Red Beans and  Rice",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 107406,
+        "name": "Cottage Pie Ala Pantry",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 107563,
+        "name": "Easy Butter Cake With Fruit",
+        "rating": 5.0
+      }
+    ]
+  },
+  "1193707": {
+    "author_id": 1193707,
+    "name": "EURrosa1",
+    "n_ratings": 136,
+    "avg_rating": 4.19,
+    "pct_five_star": 62.5,
+    "n_disliked": 30,
+    "rating_std": 1.27,
+    "preferences": [
+      {
+        "nutrient": "الدهون",
+        "pct": 37.5,
+        "user_avg": 20.7,
+        "global_avg": 15.1
+      },
+      {
+        "nutrient": "البروتين",
+        "pct": 24.3,
+        "user_avg": 14.4,
+        "global_avg": 11.6
+      },
+      {
+        "nutrient": "السكر",
+        "pct": -19.7,
+        "user_avg": 11.9,
+        "global_avg": 14.8
+      },
+      {
+        "nutrient": "الألياف",
+        "pct": -18.3,
+        "user_avg": 2.6,
+        "global_avg": 3.2
+      }
+    ],
+    "top_recipes": [
+      {
+        "recipe_id": 70366,
+        "name": "Sweet Beer Bread",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 340996,
+        "name": "Blender Yeast Rolls",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 32452,
+        "name": "Impossible Blender Pie",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 73756,
+        "name": "Baby Food Plum Cake",
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 15849,
+        "name": "Baby Food Cake",
+        "rating": 5.0
+      }
+    ]
+  }
+}

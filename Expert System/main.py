@@ -1,3 +1,11 @@
+# ══════════════════════════════════════════════════════════════
+# ⚠️  LEGACY / DEMO SCRIPT — NOT the production entry point.
+#     This predates the full Expert System + TOPSIS + NCF + TasteProfile
+#     pipeline and does not include NCF or taste-based personalization.
+#     For the real integration point, see engine/api_interface.py
+#     (RecommendationPipeline.recommend_three_tier via get_recommendations()).
+#     Kept only for quick manual CLI testing during development.
+# ══════════════════════════════════════════════════════════════
 """
 main.py — Smart Dietary Advisor v4.0 — NO-CONTROL-FLOW EDITION
 ===============================================================

@@ -1,3 +1,11 @@
+# ══════════════════════════════════════════════════════════════
+# ⚠️  LEGACY / DEMO SCRIPT — NOT the production entry point.
+#     This predates the full Expert System + TOPSIS + NCF + TasteProfile
+#     pipeline and does not include NCF or taste-based personalization.
+#     For the real integration point, see engine/api_interface.py
+#     (RecommendationPipeline.recommend_three_tier via get_recommendations()).
+#     Kept only for quick manual CLI testing during development.
+# ══════════════════════════════════════════════════════════════
 """
 main.py — نقطة الدخول الموحّدة (Expert System ثم TOPSIS)
 ===========================================================
@@ -22,14 +30,7 @@ from main import load_data                       # تحميل CSV (من Expert S
 from engine.filtering_engine import DietaryExpertSystem
 from ui.cli_interface import build_profile_interactive, print_results
 
-from topsis_model import topsis_score
-
-
-def rank_with_topsis(df, profile):
-    """رتّب الوصفات الآمنة بخوارزمية TOPSIS حسب هدف المستخدم."""
-    df = df.copy()
-    df["_topsis_score"] = topsis_score(df, goal=profile.goal)
-    return df.sort_values("_topsis_score", ascending=False).reset_index(drop=True)
+from topsis_model import topsis_score, rank_with_topsis
 
 
 def print_topsis_results(ranked_df, top_n: int = 10):

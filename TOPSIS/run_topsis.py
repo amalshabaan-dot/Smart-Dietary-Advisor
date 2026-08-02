@@ -1,3 +1,11 @@
+# ══════════════════════════════════════════════════════════════
+# ⚠️  LEGACY / DEMO SCRIPT — NOT the production entry point.
+#     This predates the full Expert System + TOPSIS + NCF + TasteProfile
+#     pipeline and does not include NCF or taste-based personalization.
+#     For the real integration point, see engine/api_interface.py
+#     (RecommendationPipeline.recommend_three_tier via get_recommendations()).
+#     Kept only for quick manual CLI testing during development.
+# ══════════════════════════════════════════════════════════════
 """
 run_topsis.py — ربط طبقة TOPSIS (Layer 2) بالنظام الخبير (Layer 1)
 ====================================================================
@@ -25,17 +33,7 @@ import pandas as pd
 from engine.filtering_engine import DietaryExpertSystem
 from core.user_profile import UserProfile
 
-from topsis_model import topsis_score
-
-
-def rank_with_topsis(df: pd.DataFrame, profile: UserProfile) -> pd.DataFrame:
-    """
-    رتّب الوصفات الآمنة (الناتجة من النظام الخبير) بخوارزمية TOPSIS
-    حسب هدف المستخدم.
-    """
-    df = df.copy()
-    df["_topsis_score"] = topsis_score(df, goal=profile.goal)
-    return df.sort_values("_topsis_score", ascending=False).reset_index(drop=True)
+from topsis_model import topsis_score, rank_with_topsis
 
 
 if __name__ == "__main__":

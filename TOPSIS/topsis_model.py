@@ -92,7 +92,9 @@ DEFAULT_CRITERIA: Dict[str, Tuple[float, str]] = {
 }
 
 
-def topsis_score(df: pd.DataFrame, goal: Optional[str] = None) -> np.ndarray:
+def topsis_score(df: pd.DataFrame, goal: Optional[str] = None,
+                 custom_criteria: Optional[Dict[str, Tuple[float, str]]] = None
+                 ) -> np.ndarray:
     """
     احسب درجة TOPSIS لكل وصفة بـ df.
     الناتج: مصفوفة قيم بين 0 و 1 — كل ما زادت القيمة كانت
@@ -111,7 +113,8 @@ def topsis_score(df: pd.DataFrame, goal: Optional[str] = None) -> np.ndarray:
     normalized = matrix / denom
 
     # 3) تطبيق الأوزان حسب الهدف (الوزن والاتجاه مع بعض)
-    criteria_map = GOAL_CRITERIA.get(goal, DEFAULT_CRITERIA)
+    # custom_criteria: أوزان متعلّمة من تقييمات المستخدم (اختيارية)
+    criteria_map = custom_criteria or GOAL_CRITERIA.get(goal, DEFAULT_CRITERIA)
     weights = np.array([criteria_map.get(c, (0.0, "cost"))[0] for c in available])
     weighted = normalized * weights
 
@@ -138,3 +141,16 @@ def topsis_score(df: pd.DataFrame, goal: Optional[str] = None) -> np.ndarray:
     closeness = dist_worst / total_dist
 
     return closeness
+
+
+def rank_with_topsis(df: pd.DataFrame, profile) -> pd.DataFrame:
+    """
+    رتّب الوصفات الآمنة (الناتجة من النظام الخبير) بخوارزمية TOPSIS
+    حسب هدف المستخدم.
+
+    مُوحَّدة هون بدل تكرارها بـ TOPSIS/main.py و TOPSIS/run_topsis.py —
+    كانت نفس الدالة معرَّفة مرتين بشكل مستقل بالملفين.
+    """
+    df = df.copy()
+    df["_topsis_score"] = topsis_score(df, goal=profile.goal)
+    return df.sort_values("_topsis_score", ascending=False).reset_index(drop=True)

@@ -12,7 +12,7 @@ output/
 
 *.log
 
-# AI model (إذا ما بدك ترفعيه)
+# AI model 
 # *.pt
 
 # Datasets
@@ -20,5 +20,6 @@ Expert System/data/cleaned_recipes.csv
 Expert System/data/cleaned_recipes_full.csv
 Expert System/data/recipes.csv
 
-# أو بشكل عام
 *.csv
+
+Expert System/data/taste_profiles.npz

@@ -1,4 +1,12 @@
 """
+⚠️  ALREADY RUN — kept as historical record only. `HasEggs` is already
+    present in the live data/cleaned_recipes.csv (merged in by hand per
+    the manual steps below, at some point before this comment was added).
+    No need to run this again unless cleaned_recipes.csv is regenerated
+    from scratch via cleaner.py — which now computes HasEggs directly
+    (see cleaner.py), making this script unnecessary for a fresh rebuild
+    too. Left in place for provenance/history, not for reuse.
+
 add_eggs_column.py — إضافة عمود HasEggs لملف cleaned_recipes.csv الموجود
 ==========================================================================
 سكريبت لمرة واحدة فقط. يضيف عمود "HasEggs" (True/False) لكل وصفة بناءً

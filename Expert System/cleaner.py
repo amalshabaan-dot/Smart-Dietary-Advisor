@@ -408,6 +408,10 @@ GLUTEN           = {"wheat", "barley", "oat", "rye", "flour", "bread", "pasta", 
 NUTS             = {"peanut", "almond", "walnut", "cashew", "pistachio", "hazelnut", "pecan"}
 SOY              = {"soy", "soya", "tofu", "tempeh", "miso", "edamame"}
 SEAFOOD_ALLERGEN = {"fish", "salmon", "tuna", "shrimp", "crab", "lobster", "seafood", "prawn"}
+# مطابقة لنفس مجموعة المصطلحات المستخدمة سابقاً بـ add_eggs_column.py —
+# دُمجت هون حتى تكون قاعدة البيانات قابلة لإعادة البناء من recipes.csv
+# مباشرة بلا خطوة يدوية منفصلة بعد التنظيف.
+EGGS             = {"egg", "eggs", "egg white", "egg yolk", "mayonnaise", "meringue", "albumin"}
 
 def has_trigger(lst, triggers):
     return any(any(t in i for t in triggers) for i in lst)
@@ -417,6 +421,7 @@ df["HasGluten"]  = df["IngredientsList"].apply(lambda x: has_trigger(x, GLUTEN))
 df["HasNuts"]    = df["IngredientsList"].apply(lambda x: has_trigger(x, NUTS))
 df["HasSoy"]     = df["IngredientsList"].apply(lambda x: has_trigger(x, SOY))
 df["HasSeafood"] = df["IngredientsList"].apply(lambda x: has_trigger(x, SEAFOOD_ALLERGEN))
+df["HasEggs"]    = df["IngredientsList"].apply(lambda x: has_trigger(x, EGGS))
 
 # ─────────────────────────────────────────
 # 17. HealthScore
@@ -579,7 +584,7 @@ KEEP = [
     *NUTRITION_COLS_FINAL,
     "IngredientsList", "InstructionsList", "KeywordsList",
     "ImageUrl", "ImagesCount", "ImagesJson",
-    "HasLactose", "HasGluten", "HasNuts", "HasSoy", "HasSeafood",
+    "HasLactose", "HasGluten", "HasNuts", "HasSoy", "HasSeafood", "HasEggs",
     "HealthScore", "RiskLevel", "DifficultyScore", "TimeCategory"
 ]
 

@@ -33,7 +33,7 @@ from rules.goals_and_preferences import GOAL_VECTORS, get_healthy_diet_style
 from rules.medical_rules import MEDICAL_RULES
 from engine.rule_builder import get_applicable_rules
 from engine.scorer import score_recipe, explain_recipe
-from engine.ncf_model import NCFRecommender
+# NCF removed: الشخصنة صارت بمرحلة منفصلة (pipeline.py)
 
 
 # ══════════════════════════════════════════════════════════════
@@ -199,12 +199,19 @@ def _build_terms_pattern(terms: List[str]) -> str:
     return "|".join(r"\b" + re.escape(t.lower()) + r"s?\b" for t in safe_terms)
 
 
+_LC_COL_NAMES = {"_lc_name", "_lc_kw", "_lc_meal", "_lc_ing"}
+
+
 def _text_matches_pattern_vectorized(series: pd.Series, pattern: str) -> pd.Series:
     """
     قناع بوولياني مُسرَّع (vectorized) عبر str.contains بدل .apply()
     صف-بصف — أسرع بمراحل على أعمدة كبيرة (384K+ صف)، مع نفس دقة
     حدود الكلمة في النمط الممرَّر.
     """
+    # لو العمود محسوب مسبقاً (بيبلّش بـ _lc_) منتخطّى fillna/astype/lower
+    # لأنها بتكلّف تحويل 384 ألف نص بكل استدعاء.
+    if getattr(series, "name", None) in _LC_COL_NAMES:
+        return series.str.contains(pattern, regex=True, na=False)
     return series.fillna("").astype(str).str.lower().str.contains(pattern, regex=True, na=False)
 
 
@@ -224,12 +231,38 @@ def _has_any_terms(text: str, terms: List[str]) -> bool:
 # النظام الخبير
 # ══════════════════════════════════════════════════════════════
 
+
+_LC_CACHE_COLS = {
+    "Name": "_lc_name",
+    "KeywordsList": "_lc_kw",
+    "MealType": "_lc_meal",
+}
+
+
+
+def _add_lowercase_cache(df):
+    """
+    يحسب النسخ الصغيرة (lowercase) مرة وحدة عند التهيئة.
+
+    قبل: كل استعلام كان يعمل .str.lower() على 384 ألف صف عدة مرات.
+    بعد: بتنحسب مرة، وبترافق الصفوف تلقائياً وقت التصفية.
+    """
+    for src, dst in _LC_CACHE_COLS.items():
+        if src in df.columns and dst not in df.columns:
+            df[dst] = df[src].fillna("").astype(str).str.lower()
+    return df
+
+
 class DietaryExpertSystem:
 
     def __init__(self, df: pd.DataFrame, train_ncf: bool = False):
         self.df = df.copy().reset_index(drop=True)
+        _add_lowercase_cache(self.df)
         self._normalize_columns()
         self._ing_col = self._detect_ingredient_column()
+        if self._ing_col and "_lc_ing" not in self.df.columns:
+            self.df["_lc_ing"] = (self.df[self._ing_col]
+                                  .fillna("").astype(str).str.lower())
         print(f"Expert System Ready | {len(self.df):,} recipes loaded")
 
         _do(
@@ -238,17 +271,6 @@ class DietaryExpertSystem:
             lambda: None,
         )
 
-        # ── تحميل أو تدريب NCF ────────────────────────────
-        self.ncf = NCFRecommender()
-        need_train = train_ncf and (not self.ncf.trained)
-        no_model   = (not train_ncf) and (not self.ncf.trained)
-
-        _do(need_train, lambda: self.ncf.train(self.df, epochs=5), lambda: None)
-        _do(
-            no_model,
-            lambda: print("   NCF: no saved model — run with train_ncf=True to train."),
-            lambda: None,
-        )
 
     # ──────────────────────────────────────────────────────
     def _normalize_columns(self):
@@ -286,7 +308,21 @@ class DietaryExpertSystem:
         return _join_escaped(filtered, word_boundary=True, escape=True)
 
     # ══════════════════════════════════════════════════════
-    def filter_recipes(self, profile: UserProfile) -> dict:
+    def filter_recipes(self, profile: UserProfile,
+                       explain: bool = True,
+                       score: bool = True) -> dict:
+        """
+        explain=False يتخطّى توليد نص السبب لكل وصفة.
+        score=False   يتخطّى حساب درجة النظام الخبير لكل وصفة.
+
+        الاثنين بيمشوا صف-بصف. مستخدم بلا قيود طبية ممكن يخلّي
+        عشرات آلاف الصفوف تمرّ، فالتكلفة بتصير كبيرة بلا فايدة:
+        recommend() بيرتّب بـ TOPSIS مش بدرجة النظام الخبير.
+
+        توليد الشرح بيمشي صف-بصف، وعلى مستخدم بلا قيود طبية ممكن
+        يوصل لعشرات آلاف الصفوف. الـ pipeline بيمرّر explain=False
+        وبيولّد الشرح لأفضل N وصفة بس بالنهاية.
+        """
         rules = get_applicable_rules(profile)
         df    = self.df.copy()
 
@@ -300,7 +336,7 @@ class DietaryExpertSystem:
         # الجملة لا بالتلاصق الحرفي فقط، مع حماية صريحة لأسماء طعام
         # إنسان شهيرة تحوي "dog" (Hot Dog، Corn Dog) أو "cat" (Cat's
         # Tongue Cookies) عبر عدم مطابقتها أصلاً بالنمط الجديد.
-        not_pet_mask = ~df["Name"].fillna("").str.lower().str.contains(
+        not_pet_mask = ~df["_lc_name"].str.contains(
             PET_RECIPE_PATTERN, regex=True, na=False
         )
         df = df[not_pet_mask]
@@ -311,10 +347,10 @@ class DietaryExpertSystem:
         # المستثني (Bath Bomb Cake تبقى ظاهرة، لكن Victorian Facial
         # Scrub المجرّدة تُحجب) بدون شرط إجرائي — عبر بناء قناعين
         # ودمجهما بعملية منطقية واحدة.
-        matches_nonfood = df["Name"].fillna("").str.lower().str.contains(
+        matches_nonfood = df["_lc_name"].str.contains(
             NON_FOOD_RECIPE_PATTERN, regex=True, na=False
         )
-        has_food_indicator = df["Name"].fillna("").str.lower().str.contains(
+        has_food_indicator = df["_lc_name"].str.contains(
             _FOOD_INDICATOR_WORDS, regex=True, na=False
         )
         not_nonfood_mask = ~(matches_nonfood & ~has_food_indicator)
@@ -333,7 +369,7 @@ class DietaryExpertSystem:
         NON_FOOD_KEYWORD_PATTERN = r"bath/beauty"
 
         def exclude_by_keywords():
-            kw = df["KeywordsList"].fillna("").astype(str).str.lower()
+            kw = df["_lc_kw"]
             matches_kw = kw.str.contains(NON_FOOD_KEYWORD_PATTERN, regex=True, na=False)
             return df[~matches_kw]
 
@@ -342,7 +378,7 @@ class DietaryExpertSystem:
         # ══ 1: فلتر الحلال (المكونات) ═════════════════════
         df = _do(
             bool(self._ing_col),
-            lambda: _filter_ing(df, self._ing_col, HALAL_BLACKLIST, self._text_has_any),
+            lambda: _filter_ing(df, "_lc_ing", HALAL_BLACKLIST, self._text_has_any),
             lambda: df,
         )
 
@@ -424,7 +460,7 @@ class DietaryExpertSystem:
 
         df = _do(
             has_strict and bool(self._ing_col),
-            lambda: _filter_ing(df, self._ing_col, strict_blocked, self._text_has_any),
+            lambda: _filter_ing(df, "_lc_ing", strict_blocked, self._text_has_any),
             lambda: df,
         )
 
@@ -491,48 +527,32 @@ class DietaryExpertSystem:
         is_df_empty = len(df) == 0
         df["_expert_score"] = (
             pd.Series([], dtype="float64", index=df.index) if is_df_empty
-            else df.apply(
+            else (df.apply(
                 lambda r: score_recipe(
                     r, profile.goal, target_cal, preferred, self._ing_col, meal_type
                 ),
                 axis=1,
-            )
+            ) if score else 0.0)
         )
 
-        # ══ 8ب: دمج NCF ═══════════════════════════════════
-        ncf_scores = self.ncf.predict_scores(df, goal=profile.goal)
-        ncf_ok = (
-            self.ncf.trained
-            and (ncf_scores is not None)
-            and (len(ncf_scores) == len(df))
-        )
-
-        def with_ncf():
-            d = df.copy()
-            d["_ncf_score"]   = ncf_scores
-            d["_final_score"] = d["_expert_score"] * 0.7 + d["_ncf_score"] * 0.3
-            return d, True
-
-        def without_ncf():
-            d = df.copy()
-            d["_final_score"] = d["_expert_score"]
-            return d, False
-
-        df, ncf_active = _do(ncf_ok, with_ncf, without_ncf)
-
+        # ══ 8ب: الترتيب حسب درجة النظام الخبير ═══════════
+        # NCF انشال من هون. الشخصنة صارت بـ pipeline.py بعد TOPSIS.
+        ncf_active = False
+        df["_final_score"] = df["_expert_score"]
         df = df.sort_values("_final_score", ascending=False)
         # 🛠️ نفس إصلاح بَج DataFrame الفاضي (انظر التعليق أعلى عند
         # _expert_score) — explain_recipe معرّضة لنفس الانهيار بالضبط.
         is_df_empty_explain = len(df) == 0
         df["_reason"] = (
             pd.Series([], dtype="object", index=df.index) if is_df_empty_explain
-            else df.apply(lambda r: explain_recipe(r, profile.goal), axis=1)
+            else (df.apply(lambda r: explain_recipe(r, profile.goal), axis=1)
+                  if explain else "")
         )
 
-        drop_cols = ["_expert_score", "_final_score"] + _pick(
-            ncf_active, ["_ncf_score"], []
-        )
-        df = df.drop(columns=drop_cols)
+        # منخلّي _expert_score لأن pipeline.py بيحتاجها للدمج
+        df = df.drop(columns=["_final_score"])
+        df = df.drop(columns=[c for c in _LC_COL_NAMES
+                              if c in df.columns], errors="ignore")
 
         # ══ 9: التحذيرات ══════════════════════════════════
         warnings = list(rules["conflict_messages"])
@@ -547,7 +567,7 @@ class DietaryExpertSystem:
         meal_check = _do(
             (meal_type != "any") and ("MealType" in self.df.columns),
             lambda: len(self.df[
-                self.df["MealType"].fillna("").str.lower().str.contains(
+                self.df["_lc_meal"].str.contains(
                     real_meal_value.lower(), na=False
                 )
             ]),
@@ -635,7 +655,7 @@ def _filter_name_contains(df, terms, escape=True, word_boundary=False):
     """استبعد الصفوف التي يحوي اسمها أياً من المصطلحات."""
     def do():
         pattern = _join_escaped(terms, word_boundary=word_boundary, escape=escape)
-        mask = df["Name"].fillna("").str.lower().str.contains(
+        mask = df["_lc_name"].str.contains(
             pattern, regex=True, na=False
         )
         return df[~mask]
@@ -646,7 +666,7 @@ def _filter_name_contains(df, terms, escape=True, word_boundary=False):
 def _filter_name_pattern(df, pattern: str):
     """استبعد بالنمط الجاهز (قد يكون فارغاً → لا فلترة)."""
     def do():
-        mask = df["Name"].fillna("").str.lower().str.contains(
+        mask = df["_lc_name"].str.contains(
             pattern, regex=True, na=False
         )
         return df[~mask]
@@ -737,7 +757,7 @@ def _apply_meal_filter(df, meal_type: str):
     active = (meal_type != "any") and ("MealType" in df.columns)
 
     def do():
-        mask = df["MealType"].fillna("").str.lower().str.contains(
+        mask = df["_lc_meal"].str.contains(
             real_value.lower(), na=False
         )
         df_meal = df[mask]

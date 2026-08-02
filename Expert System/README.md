@@ -1,198 +1,121 @@
 ````markdown
-# Smart Dietary Advisor — v4.0
-## نظام التغذية الذكي — Expert System
+# Smart Dietary Advisor — AI/ML Core
 
 قسم الذكاء الاصطناعي — مشروع السنة الرابعة 2024-2025
 
----
-
-## نبذة عن المشروع
-
-نظام ذكاء اصطناعي متكامل يجمع بين ثلاث تقنيات:
-- **Expert System** — قواعد طبية صارمة (24 حالة، 40+ تركيبة دمج)
-- **Content-Based Filtering** — تصفية وترتيب بناءً على القيم الغذائية
-- **Neural Collaborative Filtering (NCF)** — توصيات مخصصة بالشبكات العصبونية
-
-قاعدة البيانات: **384,541 وصفة** مع قيمها الغذائية الكاملة
+> **Production entry point:** external callers (e.g. the Django backend) should use `engine/api_interface.py`'s `get_recommendations()` — the various `main.py` files in this repo are legacy/demo CLI scripts, not the production integration path. See the project root [`README.md`](../README.md) for the full project overview, current status, and teammate integration notes.
 
 ---
 
-## متطلبات التشغيل
+## Real Architecture
+
+Four layers, chained through `engine/pipeline.py`'s `RecommendationPipeline`:
+
+```
+UserProfile
+    │
+    v
+[1] Expert System (filtering_engine.py)
+    24 medical conditions, 40+ combination rules, halal filter, 6 allergy
+    types — absolute medical safety, no recipe passes without clearing this.
+    │
+    v
+[2] TOPSIS (../TOPSIS/topsis_model.py)
+    Multi-criteria nutritional ranking, goal-weighted (weight loss, muscle
+    gain, heart health, etc.) — ranks what Expert System already deemed safe.
+    │
+    v
+[3] Personalization
+    known user (has NCF training history)  -> NeuMF (ncf_model_v2.py)
+    new/cold-start user (no rating history) -> TasteProfile (Sentence-BERT
+                                                content-similarity matching)
+    │
+    v
+RecommendationPipeline.recommend_three_tier()
+    -> "expert_system" tab (top 500, by _expert_score)
+    -> "topsis" tab        (top 500, by _topsis_score)
+    -> "recommendations" tab (top 30, personalized)
+```
+
+### NCF: explicit-vs-implicit history
+
+The first trained NCF model (`data/ncf_model_trained.pt`) used explicit rating prediction and was diagnosed as producing near-identical recommendations for every user — only 1.3% of its prediction variance was genuine per-user interaction, the rest was recipe popularity and per-user rating generosity (see `../PROJECT_STATUS_REPORT.md` §4). It was retrained in implicit-feedback mode (`engine/train_ncf_implicit.py`, He et al. 2017 formulation) as `data/ncf_model_implicit_full.pt`, which `pipeline.py` now loads by default and which shows real, measurable divergence between users (`../PERSONALIZATION_PROOF.md`). The old model file is kept on disk deliberately, as the documented baseline every comparison in the project's reports refers to by that exact name — do not delete or rename it.
+
+### TasteProfile: why it exists
+
+NCF can only personalize for users who already have rating history in the training data — a fundamental limitation of collaborative filtering, not a bug. `engine/taste_profile.py` covers the opposite case: a brand-new user with a stated free-text preference (e.g. "I love spicy Mexican food") gets ranked by Sentence-BERT cosine similarity between their preference text and each recipe's ingredient list, entirely independent of any rating history. See `../TASTE_PROFILE_PROOF.md` for the (honestly-reported, partially-mixed) evidence of how well this works today.
+
+---
+
+## Setup & Running
 
 ```bash
-pip install pandas numpy torch scikit-learn
+pip install -r ../requirements.txt
 ```
 
----
-
-## تشغيل النظام
-
+Run the regression suite (from `engine/`):
 ```bash
-# واجهة تفاعلية
-python main.py
-
-# مثال جاهز (سكري + ضغط دم)
-python main.py --demo
-
-# تحليل البيانات EDA
-python eda_report.py
-
-# اختبار شامل للنظام
-python test_system.py
+python test_all.py
 ```
+Expects `10/10` passing.
+
+Call the pipeline directly for a local check (from `engine/`):
+```python
+import sys; sys.path.insert(0, "..")
+from engine.api_interface import get_recommendations
+
+result = get_recommendations(
+    age=45, height=175, weight=95, gender="male",
+    conditions=["diabetes"], goal="weight_loss",
+)
+```
+
+For interactive manual testing only (not production use — see the top of this file), `python main.py` or `python main.py --demo` still run the older Expert-System-only CLI.
 
 ---
 
-## هيكل الملفات
+## `engine/` Overview
 
-```
-expert_split/
-│
-├── main.py                        ← نقطة الدخول
-├── eda_report.py                  ← تحليل البيانات
-├── test_system.py                 ← اختبارات النظام (16/16)
-│
-├── core/
-│   ├── constants.py               ← الثوابت والقواميس
-│   └── user_profile.py            ← كلاس UserProfile (BMI, BMR, السعرات)
-│
-├── rules/
-│   ├── medical_rules.py           ← القواعد الطبية (24 حالة)
-│   ├── combined_rules.py          ← قواعد الدمج (40+ تركيبة)
-│   ├── halal_and_allergies.py     ← فلتر الحلال + الحساسيات
-│   └── goals_and_preferences.py   ← الأهداف والتفضيلات
-│
-├── engine/
-│   ├── rule_builder.py            ← تجميع القواعد
-│   ├── scorer.py                  ← تقييم الوصفات
-│   ├── filtering_engine.py        ← المحرك الرئيسي
-│   └── ncf_model.py               ← نموذج NCF (PyTorch)
-│
-├── ui/
-│   └── cli_interface.py           ← واجهة سطر الأوامر
-│
-├── data/
-│   ├── cleaned_recipes.csv        ← قاعدة البيانات (384,541 وصفة)
-│   └── ncf_model.pt               ← النموذج المدرب
-│
-└── output/
-    ├── safe_recipes.csv
-    ├── safe_recipes.json
-    └── eda_report.txt
-```
+See [`../ENGINE_FILES_GUIDE.md`](../ENGINE_FILES_GUIDE.md) for a full per-file purpose/status breakdown, including a dedicated explanation of why the NCF-related logic is split across 7 separate files rather than one. In short:
+- `filtering_engine.py`, `rule_builder.py`, `scorer.py` — the Expert System.
+- `pipeline.py` — orchestrates Expert System → TOPSIS → personalization; `api_interface.py` — the external-facing wrapper around it.
+- `ncf_model_v2.py`, `train_ncf.py` / `train_ncf_implicit.py`, `diagnose_ncf.py`, `test_ncf_model.py` — the NCF model, its two training strategies, its diagnostic tool, and its unit test, each independently runnable.
+- `taste_profile.py` — the cold-start content-based layer.
+- `preference_learner.py`, `run_pipeline.py`, `profile_pipeline.py`, `demo_users.py`, `test_all.py` — supporting/dev/presentation tooling.
 
 ---
 
-## المستخدمون المدعومون
+## Known Limitations
 
-| الفئة | العمر | الأمراض المتاحة | ملاحظة |
-|-------|-------|-----------------|--------|
-| Child | 1-12 | 7 أمراض | بدون سؤال النشاط البدني |
-| Teen | 13-17 | 11 مرض | |
-| Adult | 18-64 | 21 مرض + PCOS للإناث | |
-| Elderly | 65+ | 16 مرض | |
+Stated plainly rather than glossed over — full detail in the linked reports:
+
+- **Performance for loosely-restricted profiles:** a profile with at least one medical condition responds in ~15.5s; a profile with no conditions at all (far more recipes survive Expert System filtering) takes ~57.5s per call. A candidate fix was investigated and deliberately rejected as too risky to result quality. See `../PROJECT_STATUS_REPORT.md` §7.
+- **Cold-start taste matching is a real but imperfect signal** — it reliably changes recommendations per stated preference, but doesn't yet reliably surface recognizably on-cuisine dishes under strict medical filtering. See `../TASTE_PROFILE_PROOF.md`'s honest verdict section.
+- **NCF personalization reflects small taste clusters, not fully independent per-user modeling** — popularity still explains the majority of prediction variance even in the retrained model. See `../PERSONALIZATION_PROOF.md`.
 
 ---
 
-## الحالات الطبية المدعومة (24 حالة)
+## Medical Conditions Supported (24 conditions)
 
-| المجموعة | الحالات |
+| Category | Conditions |
 |----------|---------|
-| القلب والأوعية | Hypertension, Heart Disease, High Cholesterol |
-| الغدد | Diabetes, Hypothyroidism, Hyperthyroidism, PCOS |
-| الجهاز الهضمي | GERD, IBS, Crohn's Disease, Constipation, Hepatitis |
-| الكلى والمفاصل | Chronic Kidney Disease, Gout, Osteoporosis |
-| الدم والوزن | Anemia, Obesity, Underweight |
-| الحساسيات | Gluten Intolerance, Lactose Intolerance |
-| خاص | Pregnancy, Asthma |
+| Cardiovascular | Hypertension, Heart Disease, High Cholesterol |
+| Endocrine | Diabetes, Hypothyroidism, Hyperthyroidism, PCOS |
+| Digestive | GERD, IBS, Crohn's Disease, Constipation, Hepatitis |
+| Kidney & Joints | Chronic Kidney Disease, Gout, Osteoporosis |
+| Blood & Weight | Anemia, Obesity, Underweight |
+| Intolerances | Gluten Intolerance, Lactose Intolerance |
+| Special | Pregnancy, Asthma |
 
----
+Plus 40+ documented combination rules (e.g. diabetes + hypertension) where the stricter limit always wins, each with a cited clinical rationale.
 
-## الحساسيات المدعومة (6 أنواع)
+## Allergies Supported (6 types)
 
 Peanuts / Tree Nuts, Milk and Dairy, Eggs, Seafood, Soy, Gluten
 
----
+## Medical Sources
 
-## نتائج EDA — تحليل البيانات
-
-| المقياس | القيمة |
-|---------|--------|
-| إجمالي الوصفات | 384,541 |
-| متوسط السعرات | 351 kcal/وجبة |
-| متوسط التقييم | 4.63 / 5.0 |
-| وصفات آمنة للسكري | 66.6% |
-| وصفات آمنة لضغط الدم | 71.3% |
-| وصفات تحتوي لاكتوز | 59.5% |
-| قيم مفقودة | 0% |
-
----
-
-## طبقات نظام الخبير
-
-```
-المستخدم يدخل بياناته
-        ↓
-1. فلتر الحلال          ← أولوية مطلقة
-        ↓
-2. فلتر الحساسيات       ← أعمدة CSV
-        ↓
-3. الحدود الرقمية       ← القواعد الطبية
-        ↓
-4. فلتر نوع الوجبة      ← فطور/غداء/عشاء
-        ↓
-5. فلتر المكونات        ← strict_block
-        ↓
-6. فلتر اسم الوصفة      ← Name column
-        ↓
-7. Expert Score         ← scorer.py (70%)
-   +
-   NCF Score            ← ncf_model.py (30%)
-        ↓
-النتائج الآمنة المرتبة
-```
-
----
-
-## نموذج NCF
-
-```
-Input:  القيم الغذائية + هدف المستخدم (10 ميزات)
-        ↓
-Layer 1: Linear(10 → 64) + ReLU + Dropout(0.2)
-        ↓
-Layer 2: Linear(64 → 32) + ReLU + Dropout(0.2)
-        ↓
-Layer 3: Linear(32 → 16) + ReLU
-        ↓
-Output: Linear(16 → 1) + Sigmoid × 5
-        ↓
-درجة توقعية (0 - 5)
-```
-
-التدريب: 5 epochs على 384,541 وصفة — Final Loss: 0.0329
-
----
-
-## اختبارات النظام
-
-```
-✅ 16/16 Tests Passed
-   - Diabetes rules
-   - Hypertension rules
-   - Halal filter
-   - PCOS females only
-   - Impossible combinations
-   - Vegetarian filter
-   - Pregnancy + Diabetes combined
-   - Activity level affects calories
-```
-
----
-
-## المصادر الطبية
-
-| المصدر | الحالة |
+| Source | Applies To |
 |--------|--------|
 | ADA Standards of Care 2025 | Diabetes |
 | AHA/ACC Guidelines 2025 | Heart Disease, Hypertension |
