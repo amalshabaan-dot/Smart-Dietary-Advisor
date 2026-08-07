@@ -90,17 +90,15 @@ class LoginSerializer(serializers.Serializer):
         email = attrs.get("email")
         password = attrs.get("password")
 
-        # 1. التأكد من أن المستخدم أرسل إما الإيميل أو اسم المستخدم
         if not username and not email:
             raise serializers.ValidationError("the username or email is required ")
         
-        # 2. تحديد هوية الدخول بناءً على ما تم إرساله
         if email:
             try:
                 user_obj = User.objects.get(email__iexact=email)
-                login_id = user_obj.username # استخراج اسم المستخدم المرتبط بالإيميل
+                login_id = user_obj.username 
             except User.DoesNotExist:
-                login_id = "invalid_user" # قيمة وهمية لضمان فشل التوثيق في الخطوة التالية بأمان
+                login_id = "invalid_user" 
         else:
             login_id = username
 
